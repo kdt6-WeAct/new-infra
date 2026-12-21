@@ -17,7 +17,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/SEONGWB/kdt6-FinalProject.git
+    repoURL: https://github.com/kdt6-WeAct/new-infra.git
     targetRevision: main
     path: k8s/platform
   destination:

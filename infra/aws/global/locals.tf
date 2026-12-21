@@ -9,14 +9,15 @@ locals {
   region    = "ap-northeast-2"
 
   github = {
-    owner    = "SEONGWB"
-    owner_id = "140199967"
-    repo     = "kdt6-FinalProject"
-    repo_id  = "1501403476"
+    owner    = "kdt6-WeAct"
+    owner_id = "364319459"
+    repo     = "new-infra"
+    repo_id  = "1505082679"
   }
 
   # 2026-07-15 이후 저장소는 토큰 sub가 불변 형식(이름@ID)이다
-  #   예) repo:SEONGWB@140199967/kdt6-FinalProject@1501403476:ref:refs/heads/main
+  #   예) repo:kdt6-WeAct@364319459/new-infra@1505082679:ref:refs/heads/main
+  #   레포 이름을 바꾸면 repo 값도 바꾸고 global 을 다시 apply 해야 한다
   sub_prefix = "repo:${local.github.owner}@${local.github.owner_id}/${local.github.repo}@${local.github.repo_id}"
 
   # 같은 URL의 OIDC provider는 계정에 하나만 만들 수 있다

@@ -17,14 +17,14 @@ metadata:
 spec:
   project: default
   sources:
-    - repoURL: https://github.com/SEONGWB/kdt6-FinalProject.git
+    - repoURL: https://github.com/kdt6-WeAct/new-infra.git
       targetRevision: main
       path: k8s/charts/app
       helm:
         releaseName: was
         valueFiles:
           - $values/k8s/apps/was/values.yaml
-    - repoURL: https://github.com/SEONGWB/kdt6-FinalProject.git
+    - repoURL: https://github.com/kdt6-WeAct/new-infra.git
       targetRevision: main
       ref: values
   destination:
