@@ -1,0 +1,101 @@
+#================================================
+# .github/workflows/k8s-check.yml
+# dev · main PR 관문 (쿠버네티스): k8s/ 가 바뀌면 문법 · 스키마 검사
+#   helm lint → helm template (web · was) → kubeconform (렌더 결과 + k8s/ 매니페스트)
+#   클러스터 접속 없이 정적 검사만 한다
+#   필수 체크로 등록할 job: k8s-gate
+#================================================
+
+name: k8s-check
+
+on:
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: k8s-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  HELM_VERSION: "v4.3.3"
+  KUBECONFORM_VERSION: "v0.8.0"
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      k8s: ${{ steps.diff.outputs.k8s }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git diff --name-only "$BASE...$HEAD" | grep -q -E '^(k8s/|\.github/workflows/k8s-check\.yml$)'; then
+            echo "k8s=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "k8s=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  check:
+    needs: changes
+    if: needs.changes.outputs.k8s == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      # 릴리스의 CHECKSUMS 로 바이너리를 확인한 뒤 설치한다
+      - name: kubeconform 설치
+        run: |
+          base="https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "$base/kubeconform-linux-amd64.tar.gz"
+          curl -fsSLO "$base/CHECKSUMS"
+          sha256sum -c --ignore-missing CHECKSUMS
+          tar -xzf kubeconform-linux-amd64.tar.gz kubeconform
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      # 필수 값(이미지 · DB)은 검사용 가짜 값으로 채운다. 실제 값은 k8s/apps/<앱>/values.yaml
+      - name: helm lint · template
+        run: |
+          fake=(--set image.repository=example.com/app --set image.tag=ci
+                --set db.host=db.example.com --set db.secretName=ci-secret)
+          mkdir -p rendered
+          for app in web was; do
+            helm lint k8s/charts/app -f "k8s/apps/$app/values.yaml" "${fake[@]}"
+            helm template "$app" k8s/charts/app -n weact -f "k8s/apps/$app/values.yaml" "${fake[@]}" > "rendered/$app.yaml"
+          done
+
+      # CRD(Application · ExternalSecret · ServiceMonitor 등)는 공개 CRD 스키마 카탈로그로 검사하고,
+      # 카탈로그에 없는 종류만 건너뛴다
+      - name: kubeconform
+        run: |
+          kubeconform -strict -summary -ignore-missing-schemas \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            rendered k8s/argocd k8s/platform k8s/secret-store
+
+  # 필수 체크는 이 job 하나만 건다 (k8s 변경이 없어 check 가 건너뛰어져도 통과)
+  k8s-gate:
+    if: always()
+    needs: [changes, check]
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "changes=${{ needs.changes.result }} check=${{ needs.check.result }}"
+          [ "${{ needs.changes.result }}" = "success" ] || exit 1
+          case "${{ needs.check.result }}" in success|skipped) ;; *) exit 1 ;; esac
