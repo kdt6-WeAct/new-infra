@@ -1,17 +1,18 @@
 #================================================
 # k8s/apps/web/values.yaml
 # web: 사용자 화면. ALB(Ingress)로 외부에 열린다
-# TODO 는 워크로드 스택이 정해지면 채운다 (김아영 님 결정)
 #================================================
 
 image:
-  repository: "" # TODO: <계정ID>.dkr.ecr.ap-northeast-2.amazonaws.com/kdt6-weact-ecr-web
-  tag: ""        # TODO: CI 가 커밋 SHA 로 바꾼다
+  repository: ghcr.io/kdt6-weact/web
+  # 새 이미지를 올리면 이 태그만 바꾼다
+  tag: v0.1.0
 
-port: 8080 # TODO
+port: 8080
 
 healthCheck:
-  path: /health # TODO
+  # web 에는 /health 가 없어서 첫 화면으로 확인한다
+  path: /
 
 env:
   # was 는 클러스터 안 Service 이름으로 부른다
