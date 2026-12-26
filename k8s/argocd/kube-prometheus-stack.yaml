@@ -1,0 +1,82 @@
+#================================================
+# k8s/argocd/kube-prometheus-stack.yaml
+# chart kube-prometheus-stack 96.9.1 (operator v0.96.0)
+# Prometheus · Alertmanager · Grafana · node-exporter · kube-state-metrics
+# 접속은 port-forward 로 한다 (진입점이 정해지면 Ingress 를 붙인다)
+#================================================
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kube-prometheus-stack
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    targetRevision: 96.9.1
+    helm:
+      valuesObject:
+        # EKS 컨트롤 플레인은 AWS 가 관리하므로 수집할 수 없다
+        kubeControllerManager:
+          enabled: false
+        kubeScheduler:
+          enabled: false
+        kubeEtcd:
+          enabled: false
+        kubeProxy:
+          enabled: false
+
+        prometheus:
+          prometheusSpec:
+            retention: 15d
+            # 다른 네임스페이스의 ServiceMonitor · PodMonitor 도 수집한다 (워크로드 포함)
+            serviceMonitorSelectorNilUsesHelmValues: false
+            podMonitorSelectorNilUsesHelmValues: false
+            ruleSelectorNilUsesHelmValues: false
+            resources:
+              requests:
+                cpu: 500m
+                memory: 2Gi
+            storageSpec:
+              volumeClaimTemplate:
+                spec:
+                  storageClassName: gp3
+                  accessModes: ["ReadWriteOnce"]
+                  resources:
+                    requests:
+                      storage: 50Gi
+
+        alertmanager:
+          alertmanagerSpec:
+            storage:
+              volumeClaimTemplate:
+                spec:
+                  storageClassName: gp3
+                  accessModes: ["ReadWriteOnce"]
+                  resources:
+                    requests:
+                      storage: 5Gi
+          # TODO(AIOps): Slack / Lambda 수신자를 config.receivers 에 추가한다
+
+        grafana:
+          # 관리자 비밀번호는 차트가 만든 Secret(kube-prometheus-stack-grafana)에 있다
+          persistence:
+            enabled: true
+            storageClassName: gp3
+            size: 10Gi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

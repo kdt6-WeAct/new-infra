@@ -1,0 +1,12 @@
+#================================================
+# infra/aws/core/.trivyignore
+# 의도한 예외만 사유와 함께 적는다
+#================================================
+
+# EKS API 공개 엔드포인트 (modules/platform/locals.tf)
+# GitHub 호스트 러너가 bootstrap-argocd plan · apply 에서 API 에 접속해야 한다.
+# 러너 IP 대역이 넓고 자주 바뀌어 CIDR 로 좁힐 수 없다. 인증은 IAM 접근 항목으로만 허용한다.
+AWS-0040
+AVD-AWS-0040
+AWS-0041
+AVD-AWS-0041

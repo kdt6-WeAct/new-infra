@@ -1,0 +1,25 @@
+#================================================
+# k8s/platform/ingressclass.yaml
+# Ingress 를 만들면 Auto Mode 가 ALB 를 public 서브넷에 만든다
+# (서브넷은 Terraform 이 붙인 kubernetes.io/role/elb 태그로 찾는다)
+#================================================
+
+apiVersion: eks.amazonaws.com/v1
+kind: IngressClassParams
+metadata:
+  name: alb
+spec:
+  scheme: internet-facing
+---
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  name: alb
+  annotations:
+    ingressclass.kubernetes.io/is-default-class: "true"
+spec:
+  controller: eks.amazonaws.com/alb
+  parameters:
+    apiGroup: eks.amazonaws.com
+    kind: IngressClassParams
+    name: alb

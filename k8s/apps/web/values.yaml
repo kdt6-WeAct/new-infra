@@ -1,0 +1,22 @@
+#================================================
+# k8s/apps/web/values.yaml
+# web: 사용자 화면. ALB(Ingress)로 외부에 열린다
+#================================================
+
+image:
+  repository: ghcr.io/kdt6-weact/web
+  # 새 이미지를 올리면 이 태그만 바꾼다
+  tag: v0.1.0
+
+port: 8080
+
+healthCheck:
+  # web 에는 /health 가 없어서 첫 화면으로 확인한다
+  path: /
+
+env:
+  # was 는 클러스터 안 Service 이름으로 부른다
+  WAS_URL: http://was.weact.svc.cluster.local
+
+ingress:
+  enabled: true

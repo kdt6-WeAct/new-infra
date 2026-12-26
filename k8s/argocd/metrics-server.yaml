@@ -1,0 +1,35 @@
+#================================================
+# k8s/argocd/metrics-server.yaml
+# chart metrics-server 3.14.0 (v0.9.0)
+# HPA 가 파드 CPU · 메모리 사용량을 읽는다 (kubectl top 도 이것을 쓴다)
+#================================================
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: metrics-server
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://kubernetes-sigs.github.io/metrics-server/
+    chart: metrics-server
+    targetRevision: 3.14.0
+    helm:
+      valuesObject:
+        # 노드가 AZ 2개에 걸쳐 있으므로 2개로 띄운다
+        replicas: 2
+        podDisruptionBudget:
+          enabled: true
+          minAvailable: 1
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

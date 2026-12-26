@@ -1,0 +1,10 @@
+#================================================
+# k8s/charts/app/Chart.yaml
+# web · was 가 같이 쓰는 워크로드 차트. 앱마다 다른 값은 k8s/apps/<앱>/values.yaml 에 둔다
+#================================================
+
+apiVersion: v2
+name: app
+description: kdt6-weact workload (web / was)
+type: application
+version: 0.1.0

@@ -1,0 +1,73 @@
+#================================================
+# k8s/charts/app/values.yaml
+# 기본값. 앱별 값(k8s/apps/<앱>/values.yaml)이 덮어쓴다
+#================================================
+
+image:
+  # TODO: ECR 주소 <계정ID>.dkr.ecr.ap-northeast-2.amazonaws.com/kdt6-weact-ecr-<앱>
+  repository: ""
+  # ECR 이 불변 태그(IMMUTABLE)라 latest 를 쓰지 않는다. CI 가 커밋 SHA 로 바꾼다
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# 컨테이너가 듣는 포트
+port: 8080
+
+# 준비 · 생존 확인 경로 (ALB 헬스 체크도 같은 경로)
+healthCheck:
+  path: /health
+  initialDelaySeconds: 10
+
+# HPA 를 켜면 이 값은 처음 배포 때만 쓴다
+replicas: 2
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+
+# 일반 환경 변수 (비밀이 아닌 값)
+env: {}
+
+# DB 접속 정보: Secrets Manager → ExternalSecret → K8s Secret → 환경 변수
+db:
+  enabled: false
+  # TODO: terraform output rds 의 endpoint (호스트 부분)
+  host: ""
+  port: 3306
+  name: weact
+  # TODO: terraform output rds 의 master_user_secret_arn 끝의 이름 (rds!db-…)
+  secretName: ""
+  # 환경 변수 이름. 워크로드가 읽는 이름에 맞춘다
+  envNames:
+    host: DB_HOST
+    port: DB_PORT
+    name: DB_NAME
+    username: DB_USERNAME
+    password: DB_PASSWORD
+  refreshInterval: 1h
+
+service:
+  port: 80
+
+ingress:
+  enabled: false
+  path: /
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+# 노드 교체 · 업그레이드 때 최소 1개는 남긴다
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# Prometheus 가 /metrics 를 수집한다 (워크로드가 지원할 때만 켠다)
+metrics:
+  enabled: false
+  path: /metrics

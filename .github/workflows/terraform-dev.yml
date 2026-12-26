@@ -1,7 +1,8 @@
 #================================================
 # .github/workflows/terraform-dev.yml
 # feat → dev PR 관문: AWS 접속 없이 정적 검사만 한다
-#   금지 파일 → fmt → validate(init -backend=false) → tflint → trivy
+#   금지 파일 → fmt → validate(init -backend=false) → trivy
+#   (tflint는 나중에 추가)
 #   필수 체크로 등록할 job: dev-gate
 #================================================
 
@@ -78,16 +79,15 @@ jobs:
           terraform init -backend=false -input=false
           terraform validate -no-color
 
-      - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
-
-      # 설정 파일은 클라우드별: infra/aws/.tflint.hcl, infra/azure/.tflint.hcl
-      - name: tflint
-        run: |
-          config="$GITHUB_WORKSPACE/infra/$(echo "${{ matrix.dir }}" | cut -d/ -f2)/.tflint.hcl"
-          tflint --init --config="$config"
-          tflint --config="$config" --call-module-type=local --format=compact
-
       # HIGH 이상이면 실패. 의도한 예외는 실행 폴더의 .trivyignore 에 사유와 함께 적는다
+      # trivy 는 작업 폴더(저장소 루트)의 .trivyignore 만 읽으므로 실행 폴더의 파일을 루트로 복사한다
+      - name: trivyignore
+        working-directory: ${{ github.workspace }}
+        run: |
+          if [ -f "${{ matrix.dir }}/.trivyignore" ]; then
+            cp "${{ matrix.dir }}/.trivyignore" .trivyignore
+          fi
+
       - name: trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:

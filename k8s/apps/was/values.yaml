@@ -1,0 +1,36 @@
+#================================================
+# k8s/apps/was/values.yaml
+# was: API · 세션 처리. 클러스터 안에서만 열린다. 세션은 DB(MySQL)에 저장한다
+#================================================
+
+image:
+  repository: ghcr.io/kdt6-weact/was
+  # 새 이미지를 올리면 이 태그만 바꾼다
+  tag: v0.1.0
+
+port: 8000
+
+healthCheck:
+  path: /health
+
+env:
+  # ALB 가 HTTP 라서 false. HTTPS 를 붙이면 "true" 로 바꾼다
+  COOKIE_SECURE: "false"
+
+db:
+  enabled: true
+  host: "" # TODO: terraform output rds 의 endpoint (포트 제외)
+  # schema.sql 이 만드는 DB 이름
+  name: petclinic
+  # 앱 전용 계정(petclinic_app)의 username · password 를 담은 시크릿
+  # TODO: Secrets Manager 에 이 이름으로 만든다 (RDS 관리자 시크릿은 쓰지 않는다)
+  secretName: kdt6-weact/was-db
+  envNames:
+    username: DB_USER
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    memory: 1Gi

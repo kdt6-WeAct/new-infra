@@ -80,12 +80,27 @@ jobs:
           role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
+      # 처음 배포할 때는 core 가 아직 apply 전이라 bootstrap-argocd 가 클러스터를 찾지 못한다
+      # 클러스터가 없으면 plan 을 건너뛴다. main 병합 후 apply 에서 core 다음 순서로 돈다
+      - name: cluster check
+        id: cluster
+        if: endsWith(matrix.dir, '/bootstrap-argocd')
+        run: |
+          if aws eks describe-cluster --name kdt6-weact-eks-main >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "클러스터가 아직 없어 plan 을 건너뜀 (main 병합 후 core 다음 순서로 apply)" | tee summary.txt
+          fi
+
       - name: init
+        if: steps.cluster.outputs.exists != 'false'
         run: terraform init -input=false -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}"
 
       # public 저장소라 로그와 댓글에는 요약(바뀌는 리소스 목록)만 남긴다
       # 읽기 전용 역할이라 state 잠금은 걸지 않는다(-lock=false)
       - name: plan
+        if: steps.cluster.outputs.exists != 'false'
         run: |
           set +e
           terraform plan -input=false -no-color -lock=false -out=tfplan > plan.log 2>&1

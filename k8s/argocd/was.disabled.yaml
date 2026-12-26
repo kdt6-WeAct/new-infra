@@ -1,0 +1,38 @@
+#================================================
+# k8s/argocd/was.disabled.yaml
+# 이미지가 준비되면 파일 이름을 was.yaml 로 바꾼다 (.disabled.yaml 은 root 가 무시한다)
+# 차트: k8s/charts/app · 값: k8s/apps/was/values.yaml
+#================================================
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: was
+  namespace: argocd
+  annotations:
+    # 애드온(Secret · 모니터링)이 준비된 다음에 배포한다
+    argocd.argoproj.io/sync-wave: "1"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/kdt6-WeAct/new-infra.git
+      targetRevision: main
+      path: k8s/charts/app
+      helm:
+        releaseName: was
+        valueFiles:
+          - $values/k8s/apps/was/values.yaml
+    - repoURL: https://github.com/kdt6-WeAct/new-infra.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: weact
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

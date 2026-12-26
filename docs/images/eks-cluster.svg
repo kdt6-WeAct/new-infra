@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="780" viewBox="0 0 960 780" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+  <rect width="960" height="780" fill="#ffffff"/>
+  <text x="30" y="32" font-size="15" font-weight="bold" fill="#333">EKS 클러스터 내부 구성 (네임스페이스 · 배포 순서)</text>
+
+  <g font-size="12">
+    <rect x="250" y="56" width="200" height="60" rx="8" fill="#f5f5f5" stroke="#888"/>
+    <text x="350" y="81" text-anchor="middle" font-size="13" font-weight="bold" fill="#333">GitHub 저장소</text>
+    <text x="350" y="101" text-anchor="middle" fill="#666">k8s/ 폴더</text>
+
+    <rect x="500" y="56" width="170" height="60" rx="8" fill="#f5f5f5" stroke="#888"/>
+    <text x="585" y="81" text-anchor="middle" font-size="13" font-weight="bold" fill="#333">ALB</text>
+    <text x="585" y="101" text-anchor="middle" fill="#666">Ingress 로 Auto Mode 가 생성</text>
+
+    <rect x="710" y="56" width="200" height="60" rx="8" fill="#f5f5f5" stroke="#888"/>
+    <text x="810" y="81" text-anchor="middle" font-size="13" font-weight="bold" fill="#333">RDS MySQL</text>
+    <text x="810" y="101" text-anchor="middle" fill="#666">db 서브넷 (클러스터 밖)</text>
+  </g>
+
+  <rect x="30" y="150" width="900" height="500" rx="12" fill="none" stroke="#ED7100" stroke-dasharray="6 4"/>
+  <text x="50" y="176" font-size="13" font-weight="bold" fill="#c75c00">EKS 클러스터 (Auto Mode)</text>
+
+  <g font-size="12">
+    <rect x="50" y="195" width="420" height="130" rx="8" fill="#e0f2f1" stroke="#00796b"/>
+    <text x="68" y="222" font-size="13" font-weight="bold" fill="#004d40">argocd</text>
+    <text x="452" y="222" text-anchor="end" fill="#00796b">Terraform 설치</text>
+    <text x="68" y="250" fill="#00695c">Argo CD 서버 · 애플리케이션 컨트롤러 · repo-server</text>
+    <text x="68" y="272" fill="#00695c">root 앱이 k8s/argocd 폴더를 감시</text>
+    <text x="68" y="294" fill="#00695c">sync-wave 순서대로 나머지를 배포</text>
+
+    <rect x="490" y="195" width="420" height="130" rx="8" fill="#fbe9e7" stroke="#d84315"/>
+    <text x="508" y="222" font-size="13" font-weight="bold" fill="#bf360c">weact · 워크로드</text>
+    <text x="892" y="222" text-anchor="end" fill="#d84315">wave 1 · 지금은 꺼둠</text>
+    <text x="508" y="250" fill="#c62828">web: Deployment · Service · Ingress</text>
+    <text x="508" y="272" fill="#c62828">was: Deployment · Service · ExternalSecret</text>
+    <text x="508" y="294" fill="#c62828">둘 다 HPA 2~10개 · PDB · AZ 2개 분산</text>
+
+    <rect x="50" y="345" width="420" height="130" rx="8" fill="#e0f2f1" stroke="#00796b"/>
+    <text x="68" y="372" font-size="13" font-weight="bold" fill="#004d40">kube-system</text>
+    <text x="452" y="372" text-anchor="end" fill="#00796b">wave -1</text>
+    <text x="68" y="400" fill="#00695c">metrics-server × 2 (HPA · kubectl top 지표)</text>
+    <text x="68" y="422" fill="#00695c">CoreDNS · VPC CNI · EBS CSI · ALB 컨트롤러 · 노드는</text>
+    <text x="68" y="444" fill="#00695c">Auto Mode 가 AWS 쪽에서 관리 (설치 안 함)</text>
+
+    <rect x="490" y="345" width="420" height="130" rx="8" fill="#e0f2f1" stroke="#00796b"/>
+    <text x="508" y="372" font-size="13" font-weight="bold" fill="#004d40">monitoring</text>
+    <text x="892" y="372" text-anchor="end" fill="#00796b">wave 0</text>
+    <text x="508" y="400" fill="#00695c">Prometheus (50Gi · 15일) · Alertmanager · Grafana</text>
+    <text x="508" y="422" fill="#00695c">operator · node-exporter · kube-state-metrics</text>
+    <text x="508" y="444" fill="#00695c">ServiceMonitor 로 web · was 지표 수집</text>
+
+    <rect x="50" y="495" width="420" height="130" rx="8" fill="#e0f2f1" stroke="#00796b"/>
+    <text x="68" y="522" font-size="13" font-weight="bold" fill="#004d40">external-secrets</text>
+    <text x="452" y="522" text-anchor="end" fill="#00796b">wave -1</text>
+    <text x="68" y="550" fill="#00695c">ESO 컨트롤러 · 웹훅 · cert 컨트롤러</text>
+    <text x="68" y="572" fill="#00695c">Pod Identity 로 Secrets Manager 읽기 권한</text>
+    <text x="68" y="594" fill="#00695c">ExternalSecret → K8s Secret (KMS 로 암호화 저장)</text>
+
+    <rect x="490" y="495" width="420" height="130" rx="8" fill="#f5f5f5" stroke="#888"/>
+    <text x="508" y="522" font-size="13" font-weight="bold" fill="#333">클러스터 전역 리소스</text>
+    <text x="892" y="522" text-anchor="end" fill="#666">wave -2 · 0</text>
+    <text x="508" y="550" fill="#555">StorageClass gp3 (기본, 암호화) · wave -2</text>
+    <text x="508" y="572" fill="#555">IngressClass alb (인터넷 공개) · wave -2</text>
+    <text x="508" y="594" fill="#555">ClusterSecretStore aws-secrets-manager · wave 0</text>
+  </g>
+
+  <g font-size="12">
+    <rect x="50" y="690" width="420" height="60" rx="8" fill="#f5f5f5" stroke="#888"/>
+    <text x="260" y="715" text-anchor="middle" font-size="13" font-weight="bold" fill="#333">Secrets Manager</text>
+    <text x="260" y="735" text-anchor="middle" fill="#666">RDS 비밀번호 (rds!db-…, RDS 가 생성 · 교체)</text>
+
+    <rect x="490" y="690" width="420" height="60" rx="8" fill="#f5f5f5" stroke="#888"/>
+    <text x="700" y="715" text-anchor="middle" font-size="13" font-weight="bold" fill="#333">EBS gp3 볼륨</text>
+    <text x="700" y="735" text-anchor="middle" fill="#666">Prometheus · Alertmanager · Grafana 디스크</text>
+  </g>
+
+  <g stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#ah)">
+    <line x1="350" y1="116" x2="350" y2="193"/>
+    <line x1="585" y1="116" x2="585" y2="193"/>
+    <line x1="810" y1="195" x2="810" y2="118"/>
+    <line x1="260" y1="625" x2="260" y2="688"/>
+    <line x1="700" y1="625" x2="700" y2="688"/>
+  </g>
+  <g font-size="11" fill="#666">
+    <text x="358" y="140">Argo CD 가 읽음</text>
+    <text x="593" y="140">사용자 트래픽</text>
+    <text x="818" y="140">was → 3306</text>
+    <text x="268" y="676">시크릿 읽기</text>
+    <text x="708" y="676">PVC</text>
+  </g>
+</svg>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+  <rect width="960" height="430" fill="#ffffff"/>
+  <text x="30" y="32" font-size="15" font-weight="bold" fill="#333">Terraform 루트와 적용 순서 (왼쪽부터)</text>
+
+  <!-- legend -->
+  <rect x="600" y="18" width="16" height="16" rx="3" fill="#ede7f6" stroke="#5e35b1"/>
+  <text x="622" y="31" font-size="12" fill="#444">로컬 apply (aws login)</text>
+  <rect x="770" y="18" width="16" height="16" rx="3" fill="#e3f2fd" stroke="#1565c0"/>
+  <text x="792" y="31" font-size="12" fill="#444">CI apply (main 병합)</text>
+
+  <!-- roots -->
+  <g font-size="12">
+    <rect x="30" y="60" width="160" height="92" rx="8" fill="#ede7f6" stroke="#5e35b1"/>
+    <text x="110" y="84" text-anchor="middle" font-size="13" font-weight="bold" fill="#4527a0">0. bootstrap</text>
+    <text x="110" y="108" text-anchor="middle" fill="#5e35b1">S3 state 버킷</text>
+    <text x="110" y="128" text-anchor="middle" fill="#5e35b1">1회용 · 저장소 제외</text>
+
+    <rect x="220" y="60" width="160" height="92" rx="8" fill="#ede7f6" stroke="#5e35b1"/>
+    <text x="300" y="84" text-anchor="middle" font-size="13" font-weight="bold" fill="#4527a0">1. global</text>
+    <text x="300" y="108" text-anchor="middle" fill="#5e35b1">GitHub OIDC</text>
+    <text x="300" y="128" text-anchor="middle" fill="#5e35b1">gha-plan · gha-apply 역할</text>
+
+    <rect x="410" y="60" width="160" height="92" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
+    <text x="490" y="84" text-anchor="middle" font-size="13" font-weight="bold" fill="#0d47a1">2. shared</text>
+    <text x="490" y="108" text-anchor="middle" fill="#1565c0">ECR (web · was)</text>
+    <text x="490" y="128" text-anchor="middle" fill="#1565c0">수명이 긴 공용 리소스</text>
+
+    <rect x="600" y="60" width="160" height="92" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
+    <text x="680" y="84" text-anchor="middle" font-size="13" font-weight="bold" fill="#0d47a1">3. core</text>
+    <text x="680" y="108" text-anchor="middle" fill="#1565c0">VPC · EKS · RDS</text>
+    <text x="680" y="128" text-anchor="middle" fill="#1565c0">생성 20~30분</text>
+
+    <rect x="790" y="60" width="150" height="92" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
+    <text x="865" y="84" text-anchor="middle" font-size="13" font-weight="bold" fill="#0d47a1">4. bootstrap-argocd</text>
+    <text x="865" y="108" text-anchor="middle" fill="#1565c0">Argo CD 설치</text>
+    <text x="865" y="128" text-anchor="middle" fill="#1565c0">→ k8s/argocd 동기화</text>
+  </g>
+  <line x1="190" y1="106" x2="218" y2="106" stroke="#555" stroke-width="1.5" marker-end="url(#ah)"/>
+  <line x1="380" y1="106" x2="408" y2="106" stroke="#555" stroke-width="1.5" marker-end="url(#ah)"/>
+  <line x1="570" y1="106" x2="598" y2="106" stroke="#555" stroke-width="1.5" marker-end="url(#ah)"/>
+  <line x1="760" y1="106" x2="788" y2="106" stroke="#c62828" stroke-width="1.5" marker-end="url(#ah)"/>
+  <text x="774" y="176" text-anchor="middle" font-size="11" fill="#c62828">PR 분리</text>
+
+  <!-- secrets after global -->
+  <rect x="220" y="168" width="160" height="40" rx="6" fill="#fffde7" stroke="#f9a825"/>
+  <text x="300" y="186" text-anchor="middle" font-size="11" fill="#8d6e00">출력 ARN → GitHub 시크릿</text>
+  <text x="300" y="201" text-anchor="middle" font-size="11" fill="#8d6e00">PLAN · APPLY 역할, 버킷</text>
+  <line x1="300" y1="152" x2="300" y2="166" stroke="#f9a825" stroke-width="1.5"/>
+
+  <!-- modules -->
+  <rect x="330" y="250" width="610" height="150" rx="10" fill="#fafafa" stroke="#999" stroke-dasharray="5 4"/>
+  <text x="346" y="272" font-size="13" font-weight="bold" fill="#444">infra/aws/modules (core 가 사용)</text>
+  <path d="M680 152 L680 248" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah)"/>
+
+  <g font-size="12">
+    <rect x="350" y="290" width="170" height="90" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="435" y="312" text-anchor="middle" font-size="13" font-weight="bold" fill="#1b5e20">network</text>
+    <text x="435" y="334" text-anchor="middle" fill="#2e7d32">VPC · 서브넷 3계층×2AZ</text>
+    <text x="435" y="354" text-anchor="middle" fill="#2e7d32">IGW · NAT 2개</text>
+
+    <rect x="550" y="290" width="170" height="90" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
+    <text x="635" y="312" text-anchor="middle" font-size="13" font-weight="bold" fill="#0d47a1">platform</text>
+    <text x="635" y="334" text-anchor="middle" fill="#1565c0">EKS Auto Mode · KMS</text>
+    <text x="635" y="354" text-anchor="middle" fill="#1565c0">접근 권한 · Pod Identity</text>
+
+    <rect x="750" y="290" width="170" height="90" rx="8" fill="#fff3e0" stroke="#e65100"/>
+    <text x="835" y="312" text-anchor="middle" font-size="13" font-weight="bold" fill="#bf360c">database</text>
+    <text x="835" y="334" text-anchor="middle" fill="#e65100">RDS MySQL Multi-AZ</text>
+    <text x="835" y="354" text-anchor="middle" fill="#e65100">SG: EKS에서만 3306</text>
+  </g>
+  <line x1="520" y1="335" x2="548" y2="335" stroke="#555" stroke-width="1.5" marker-end="url(#ah)"/>
+  <line x1="720" y1="335" x2="748" y2="335" stroke="#555" stroke-width="1.5" marker-end="url(#ah)"/>
+
+  <!-- note -->
+  <text x="30" y="270" font-size="12" fill="#444">· 루트는 수명 주기로 나눈다</text>
+  <text x="30" y="292" font-size="12" fill="#444">· state 키: aws/&lt;루트&gt;/terraform.tfstate</text>
+  <text x="30" y="314" font-size="12" fill="#444">· 버킷은 init 때 -backend-config 로</text>
+  <text x="30" y="336" font-size="12" fill="#444">· global 은 CI 대상에서 제외</text>
+  <text x="30" y="358" font-size="12" fill="#c62828">· core 와 4번은 PR 을 나눈다</text>
+  <text x="30" y="376" font-size="11" fill="#c62828">  (클러스터가 있어야 plan 가능)</text>
+</svg>
