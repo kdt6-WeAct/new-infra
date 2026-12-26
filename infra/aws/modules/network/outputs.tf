@@ -30,9 +30,8 @@ output "subnet_ids" {
 
 output "natgw" {
   value = {
-    for k, n in aws_nat_gateway.this : k => {
-      id        = n.id
-      public_ip = n.public_ip
+    regional = {
+      id = aws_nat_gateway.regional.id
     }
   }
 }

@@ -46,9 +46,5 @@ locals {
     } },
   )
 
-  # NAT Gateway는 AZ마다 하나 (한 AZ가 죽어도 다른 AZ의 외부 통신은 유지)
-  natgw = { for z, v in var.zones : z => {
-    name   = "main-${z}"
-    subnet = "public-${z}"
-  } }
+  # NAT Gateway Regional로 변경하여 AZ별 NAT Gateway를 만들지 않음
 }

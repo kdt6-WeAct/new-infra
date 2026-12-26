@@ -2,24 +2,13 @@
 # aws/modules/network/main-natgw.tf
 #================================================
 
-resource "aws_eip" "this" {
-  for_each = local.natgw
-
-  domain = "vpc"
-
-  tags = {
-    Name = "${local.namespace}-eip-${each.value.name}"
-  }
-}
-
-resource "aws_nat_gateway" "this" {
-  for_each = local.natgw
-
-  allocation_id = aws_eip.this[each.key].id
-  subnet_id     = aws_subnet.this[each.value.subnet].id
+resource "aws_nat_gateway" "regional" {
+  vpc_id            = aws_vpc.this.id
+  availability_mode = "regional"
+  connectivity_type = "public"
 
   tags = {
-    Name = "${local.namespace}-natgw-${each.value.name}"
+    Name = "${local.namespace}-natgw-regional"
   }
 
   depends_on = [aws_internet_gateway.this]

@@ -42,7 +42,7 @@ resource "aws_route_table" "this" {
 
     content {
       cidr_block     = "0.0.0.0/0"
-      nat_gateway_id = aws_nat_gateway.this[each.value.zone].id
+      nat_gateway_id = aws_nat_gateway.regional.id
     }
   }
 
