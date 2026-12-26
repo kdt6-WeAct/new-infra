@@ -16,6 +16,8 @@ spec:
       labels:
         {{- include "app.labels" . | nindent 8 }}
     spec:
+      # Service 이름으로 만든 환경 변수(WEB_PORT=tcp://...)가 앱의 WEB_PORT · WAS_PORT 를 덮지 않게 한다
+      enableServiceLinks: false
       # 파드를 AZ 2개에 고르게 나눈다 (AZ 하나가 죽어도 남는다)
       topologySpreadConstraints:
         - maxSkew: 1
