@@ -15,9 +15,9 @@ variable "subnet_ids" {
   type = list(string)
 }
 
-# 3306 접속을 허용할 보안 그룹 (EKS 클러스터 보안 그룹)
+# 3306 접속을 허용할 보안 그룹 { 이름 = ID }. ID 는 apply 전에 알 수 없어서 이름을 키로 쓴다
 variable "allowed_security_group_ids" {
-  type = list(string)
+  type = map(string)
 }
 
 variable "rds" {

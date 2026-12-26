@@ -24,10 +24,10 @@ resource "aws_security_group" "this" {
 
 # RDS 는 밖으로 나갈 일이 없어서 egress 규칙을 두지 않는다
 resource "aws_vpc_security_group_ingress_rule" "mysql" {
-  for_each = toset(var.allowed_security_group_ids)
+  for_each = var.allowed_security_group_ids
 
   security_group_id            = aws_security_group.this.id
-  description                  = "MySQL from ${each.value}"
+  description                  = "MySQL from ${each.key}"
   ip_protocol                  = "tcp"
   from_port                    = local.rds.port
   to_port                      = local.rds.port
