@@ -1,6 +1,6 @@
 #================================================
-# k8s/argocd/web.disabled.yaml
-# 이미지가 준비되면 파일 이름을 web.yaml 로 바꾼다 (.disabled.yaml 은 root 가 무시한다)
+# k8s/argocd/web.yaml
+# web 배포 (끄려면 파일 이름을 web.disabled.yaml 로 바꾼다. root 가 무시한다)
 # 차트: k8s/charts/app · 값: k8s/apps/web/values.yaml
 #================================================
 

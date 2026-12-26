@@ -19,7 +19,7 @@ env:
 
 db:
   enabled: true
-  host: "" # TODO: terraform output rds 의 endpoint (포트 제외)
+  host: kdt6-weact-rds-main.czggac6usrra.ap-northeast-2.rds.amazonaws.com
   # schema.sql 이 만드는 DB 이름
   name: petclinic
   # 앱 전용 계정(petclinic_app)의 username · password 를 담은 시크릿

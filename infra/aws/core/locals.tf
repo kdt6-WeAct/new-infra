@@ -56,12 +56,11 @@ locals {
         namespaces = ["argocd"]
       }
 
-      # TODO: 로컬에서 kubectl 을 쓸 본인 주체를 넣는다 (aws sts get-caller-identity 의 Arn 에서 계정 ID 뒤 부분)
-      #   예) "user/swb" 또는 "role/AWSReservedSSO_.../..."
-      # "user/{IAM_USER_NAME}" = {
-      #   policy     = "AmazonEKSClusterAdminPolicy"
-      #   namespaces = []
-      # }
+      # 로컬에서 kubectl 을 쓰는 관리자 (aws login 으로 로그인한 IAM 사용자)
+      "user/kdt3" = {
+        policy     = "AmazonEKSClusterAdminPolicy"
+        namespaces = []
+      }
     }
 
     # 파드가 받는 IAM 역할 (EKS Pod Identity)
