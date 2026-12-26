@@ -29,7 +29,7 @@ module "database" {
   subnet_ids = module.network.subnet_ids.db
 
   # EKS 노드(클러스터 보안 그룹)에서만 3306 접속 허용
-  allowed_security_group_ids = [module.platform.eks.cluster_security_group_id]
+  allowed_security_group_ids = { eks = module.platform.eks.cluster_security_group_id }
 
   rds = local.rds
 }
